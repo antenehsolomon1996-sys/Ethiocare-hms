@@ -7,7 +7,7 @@ import {
   Package, FileText, Clock, Shield, BarChart2, BookOpen, Building2, Syringe, ShoppingCart,
   PackagePlus, RotateCcw, History, Sparkles, Bell, User, DollarSign, Wallet
 } from 'lucide-react';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { ethioCareClient } from '@/api/ethioCareClient';
 import DoctorSelector from '@/components/doctor/DoctorSelector';
 import { useHospitalBranding } from '@/hooks/useHospitalBranding';
@@ -146,22 +146,7 @@ export const roleConfig = {
 };
 
 export default function Sidebar({ role }) {
-  const [collapsed, setCollapsed] = useState(() => {
-    if (typeof window !== 'undefined') {
-      return window.innerWidth < 1024;
-    }
-    return false;
-  });
-
-  useEffect(() => {
-    const handleResize = () => {
-      if (window.innerWidth < 1024) {
-        setCollapsed(true);
-      }
-    };
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
+  const [collapsed, setCollapsed] = useState(false);
 
   const location = useLocation();
   const config = roleConfig[role] || roleConfig.owner;
