@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { ethioCareClient } from '@/api/ethioCareClient';
 import { useDoctorContext } from '@/lib/DoctorContext';
@@ -11,6 +12,7 @@ import { Badge } from '@/components/ui/badge';
 
 export default function DoctorDashboard() {
   const { selectedDoctor: doctorProfile } = useDoctorContext();
+  const [selectedStat, setSelectedStat] = useState(null);
 
   const { data: visits = [] } = useQuery({
     queryKey: ['visits'],
@@ -134,12 +136,90 @@ export default function DoctorDashboard() {
       <div>
         <h2 className="text-xs font-bold text-muted-foreground uppercase tracking-wider mb-3">My Patient Statistics</h2>
         <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
-          <StatCard title="Today's Patients" value={myTodayVisits.length} icon={Users} color="blue" />
-          <StatCard title="This Week" value={myWeekVisits.length} icon={Calendar} color="teal" />
-          <StatCard title="This Month" value={myMonthVisits.length} icon={TrendingUp} color="purple" />
-          <StatCard title="Completed Today" value={completedToday.length} icon={CheckCircle} color="green" />
+          <StatCard
+            title="Today's Patients"
+            value={myTodayVisits.length}
+            icon={Users}
+            color="blue"
+            active={selectedStat === 'today'}
+            onClick={() => setSelectedStat(prev => prev === 'today' ? null : 'today')}
+          />
+          <StatCard
+            title="This Week"
+            value={myWeekVisits.length}
+            icon={Calendar}
+            color="teal"
+            active={selectedStat === 'week'}
+            onClick={() => setSelectedStat(prev => prev === 'week' ? null : 'week')}
+          />
+          <StatCard
+            title="This Month"
+            value={myMonthVisits.length}
+            icon={TrendingUp}
+            color="purple"
+            active={selectedStat === 'month'}
+            onClick={() => setSelectedStat(prev => prev === 'month' ? null : 'month')}
+          />
+          <StatCard
+            title="Completed Today"
+            value={completedToday.length}
+            icon={CheckCircle}
+            color="green"
+            active={selectedStat === 'completed'}
+            onClick={() => setSelectedStat(prev => prev === 'completed' ? null : 'completed')}
+          />
           <StatCard title="Lab Results Ready" value={myLabResults.length} icon={FlaskConical} color="amber" />
         </div>
+
+        {selectedStat && (() => {
+          const statMap = {
+            today: { title: "Today's Patients", list: myTodayVisits },
+            week: { title: "All This Week's Patients", list: myWeekVisits },
+            month: { title: "All This Month's Patients", list: myMonthVisits },
+            completed: { title: "Completed Today", list: completedToday },
+          };
+          const activeData = statMap[selectedStat];
+          if (!activeData) return null;
+          return (
+            <div className="mt-4 bg-card rounded-xl border border-primary/30 p-4 sm:p-5 shadow-soft">
+              <div className="flex items-center justify-between mb-3">
+                <h3 className="font-heading text-sm font-bold flex items-center gap-2">
+                  <Users className="w-4 h-4 text-primary" />
+                  {activeData.title} ({activeData.list.length})
+                </h3>
+                <Button variant="ghost" size="sm" className="h-7 text-xs" onClick={() => setSelectedStat(null)}>
+                  Close
+                </Button>
+              </div>
+              {activeData.list.length === 0 ? (
+                <p className="text-sm text-muted-foreground text-center py-4">No patients found for this period.</p>
+              ) : (
+                <div className="space-y-2 max-h-80 overflow-y-auto pr-1">
+                  {activeData.list.map(v => (
+                    <Link
+                      key={v.id}
+                      to={`/doctor/queue?visit=${v.id}`}
+                      className="flex items-center justify-between py-2.5 px-3 rounded-lg border border-border/50 hover:bg-muted/40 hover:border-primary/30 transition-all"
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center text-xs font-bold text-primary shrink-0">
+                          {v.queue_number ? `#${v.queue_number}` : <Users className="w-3.5 h-3.5" />}
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-sm font-semibold truncate">{v.patient_name || 'Patient'}</p>
+                          <p className="text-xs text-muted-foreground truncate">
+                            {v.visit_date}{v.symptoms ? ` · ${v.symptoms}` : ''}
+                          </p>
+                        </div>
+                      </div>
+                      <StatusBadge status={v.status} />
+                    </Link>
+                  ))}
+                </div>
+              )}
+            </div>
+          );
+        })()}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">

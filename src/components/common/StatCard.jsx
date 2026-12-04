@@ -11,12 +11,26 @@ const colorConfig = {
   pink: { iconBg: 'bg-pink-50 dark:bg-pink-950/40', iconText: 'text-pink-600 dark:text-pink-400', accent: 'from-pink-500/10' },
 };
 
-export default function StatCard({ title, value, icon: Icon, color = 'primary', trend, subtitle }) {
+export default function StatCard({ title, value, icon: Icon, color = 'primary', trend, subtitle, onClick, active = false, className }) {
   const config = colorConfig[color] || colorConfig.primary;
   return (
-    <div className={cn(
-      "relative overflow-hidden rounded-2xl border border-border/60 bg-card p-4 md:p-5 shadow-soft transition-all duration-300 hover:shadow-card hover:-translate-y-0.5 backdrop-blur-xs",
-    )}>
+    <div
+      onClick={onClick}
+      role={onClick ? 'button' : undefined}
+      tabIndex={onClick ? 0 : undefined}
+      onKeyDown={onClick ? (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onClick(e);
+        }
+      } : undefined}
+      className={cn(
+        "relative overflow-hidden rounded-2xl border border-border/60 bg-card p-4 md:p-5 shadow-soft transition-all duration-300 hover:shadow-card hover:-translate-y-0.5 backdrop-blur-xs",
+        onClick && "cursor-pointer select-none",
+        active && "border-primary ring-2 ring-primary/30 shadow-card",
+        className
+      )}
+    >
       <div className={cn("absolute inset-0 bg-gradient-to-br to-transparent opacity-60 pointer-events-none", config.accent)} />
       <div className="relative flex items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
