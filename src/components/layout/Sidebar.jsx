@@ -25,6 +25,7 @@ export const roleConfig = {
       { path: '/admin/staff', label: 'Staff Management', icon: Users },
       { path: '/admin/doctors', label: 'Doctor Management', icon: Stethoscope },
       { path: '/admin/patients', label: 'Patients', icon: Heart },
+      { path: '/admin/patient-history', label: 'Patient History', icon: History },
       { path: '/admin/services', label: 'Services & Pricing', icon: CreditCard },
       { path: '/admin/medicines', label: 'Medicines', icon: Pill },
       { path: '/admin/lab-tests', label: 'Lab Tests', icon: FlaskConical },
@@ -47,6 +48,7 @@ export const roleConfig = {
       { path: '/admin/staff', label: 'Staff Management', icon: Users },
       { path: '/admin/doctors', label: 'Doctor Management', icon: Stethoscope },
       { path: '/admin/patients', label: 'Patients', icon: Heart },
+      { path: '/admin/patient-history', label: 'Patient History', icon: History },
       { path: '/admin/services', label: 'Services & Pricing', icon: CreditCard },
       { path: '/admin/medicines', label: 'Medicines', icon: Pill },
       { path: '/admin/lab-tests', label: 'Lab Tests', icon: FlaskConical },
@@ -66,6 +68,7 @@ export const roleConfig = {
       { path: '/reception', label: 'Dashboard', icon: LayoutDashboard },
       { path: '/reception/register', label: 'Register Patient', icon: UserPlus },
       { path: '/reception/search', label: 'Search Patient', icon: Search },
+      { path: '/reception/patient-history', label: 'Patient History', icon: History },
       { path: '/reception/queue', label: 'Queue View', icon: Clock },
       { path: '/reception/beds', label: 'Inpatient Beds', icon: Building2 },
       { path: '/reception/billing', label: 'Billing Desk', icon: CreditCard },
@@ -81,6 +84,7 @@ export const roleConfig = {
     items: [
       { path: '/doctor', label: 'Dashboard', icon: LayoutDashboard },
       { path: '/doctor/patients', label: 'Patient Tracking', icon: Users },
+      { path: '/doctor/patient-history', label: 'Patient History', icon: History },
       { path: '/doctor/queue', label: 'Appointments / Visits', icon: Clock },
       { path: '/doctor/lab-orders', label: 'Laboratory / Lab Orders', icon: FlaskConical },
       { path: '/doctor/ai-assistant', label: 'AI Assistant', icon: Sparkles },
@@ -97,6 +101,7 @@ export const roleConfig = {
       { path: '/nurse/tasks', label: 'Care Tasks', icon: ClipboardList },
       { path: '/nurse/medication-orders', label: 'Medication Orders', icon: Syringe },
       { path: '/nurse/vitals', label: 'Record Vitals', icon: Activity },
+      { path: '/nurse/patient-history', label: 'Patient History', icon: History },
     ]
   },
   lab_technician: {
@@ -107,6 +112,7 @@ export const roleConfig = {
       { path: '/lab', label: 'Dashboard', icon: LayoutDashboard },
       { path: '/lab/orders', label: 'Lab Orders', icon: FlaskConical },
       { path: '/lab/results', label: 'Results', icon: FileText },
+      { path: '/lab/patient-history', label: 'Patient History', icon: History },
     ]
   },
   pharmacist: {
@@ -134,6 +140,7 @@ export const roleConfig = {
       { path: '/billing/payments', label: 'Payments', icon: CreditCard },
       { path: '/billing/medication-orders', label: 'Medication Orders', icon: Pill },
       { path: '/billing/receipts', label: 'Receipts', icon: Receipt },
+      { path: '/billing/patient-history', label: 'Patient History', icon: History },
     ]
   }
 };

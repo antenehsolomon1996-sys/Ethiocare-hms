@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { AlertCircle, RefreshCw, LogOut } from 'lucide-react';
 import HealthcareBackground from '@/components/layout/HealthcareBackground';
+import HealthcareLoader from '@/components/common/HealthcareLoader';
 
 const ROLE_ROUTES = {
   owner: '/owner',
@@ -166,12 +167,5 @@ export default function RoleRedirect() {
   }
 
   // Normal loading state during rapid verification (< 300ms)
-  return (
-    <div className="fixed inset-0 flex items-center justify-center bg-background">
-      <div className="text-center">
-        <div className="w-10 h-10 border-4 border-primary/30 border-t-primary rounded-full animate-spin mx-auto mb-4" />
-        <p className="text-sm text-muted-foreground font-medium">Redirecting to your portal...</p>
-      </div>
-    </div>
-  );
+  return <HealthcareLoader label="Redirecting to your portal..." />;
 }

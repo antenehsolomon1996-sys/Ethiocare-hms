@@ -135,12 +135,11 @@
 /* ===== Mobile & Performance ===== */
 html {
   min-height: 100%;
-  overflow-x: hidden;
-  overflow-y: auto;
+  overflow-x: clip;
 }
 body {
   min-height: 100%;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 #root {
   min-height: 100%;
@@ -321,4 +320,37 @@ button, a, [role="button"] { transition: all 0.2s ease; }
   @page {
     margin: 0;
   }
+}
+
+/* ===== Healthcare Portal Loader Animations ===== */
+@keyframes ecg-trace {
+  0% {
+    stroke-dashoffset: 180;
+    opacity: 0.4;
+  }
+  50% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0.4;
+  }
+}
+
+@keyframes healthcare-breathe {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.08);
+  }
+}
+
+.animate-ecg-trace {
+  stroke-dasharray: 180;
+  animation: ecg-trace 1.6s ease-in-out infinite;
+}
+
+.animate-healthcare-breathe {
+  animation: healthcare-breathe 1.8s ease-in-out infinite;
 }

@@ -6,7 +6,7 @@ import PortalFooter from './PortalFooter';
 import ThemeToggle from './ThemeToggle';
 import HealthcareBackground from './HealthcareBackground';
 import NotificationBell from '@/components/common/NotificationBell';
-import { Menu, Bell, User, Settings, Trash2, ChevronLeft, ShieldAlert, Search, Building2, Pill } from 'lucide-react';
+import { Menu, Bell, User, Settings, LogOut, ChevronLeft, ShieldAlert, Search, Building2, Pill } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/lib/AuthContext';
 import { Button } from '@/components/ui/button';
@@ -21,6 +21,7 @@ import { useDoctorContext } from '@/lib/DoctorContext';
 import PortalLoginPage from '@/pages/auth/PortalLoginPage';
 import PortalAccessDenied from '@/components/layout/PortalAccessDenied';
 import ErrorBoundary from '@/components/common/ErrorBoundary';
+import HealthcareLoader from '@/components/common/HealthcareLoader';
 import {
   DropdownMenu,
   DropdownMenuTrigger,
@@ -29,17 +30,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuLabel,
 } from '@/components/ui/dropdown-menu';
-import {
-  AlertDialog,
-  AlertDialogContent,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogAction,
-  AlertDialogCancel,
-} from '@/components/ui/alert-dialog';
-import { toast } from 'sonner';
 
 const ROOT_ROUTES = ['/admin', '/owner', '/reception', '/doctor', '/nurse', '/lab', '/laboratory', '/pharmacy', '/billing', '/login', '/register', '/forgot-password', '/reset-password', '/activate-account'];
 
@@ -91,8 +81,6 @@ const ROLE_ROUTES = {
 
 export default function PortalLayout({ role }) {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [deleteOpen, setDeleteOpen] = useState(false);
-  const [deleting, setDeleting] = useState(false);
   const { user, logout, isLoadingAuth } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
@@ -143,7 +131,7 @@ export default function PortalLayout({ role }) {
     setMobileOpen(false);
     const timer = setTimeout(() => {
       const hasOpenModal = document.querySelector('[data-state="open"][role="dialog"], [data-state="open"][role="alertdialog"], [role="dialog"][data-state="open"]');
-      if (!hasOpenModal && !mobileOpen && !deleteOpen) {
+      if (!hasOpenModal && !mobileOpen) {
         if (document.body.style.overflow === 'hidden') {
           document.body.style.overflow = '';
         }
@@ -160,14 +148,7 @@ export default function PortalLayout({ role }) {
   // When unauthenticated, redirect to the central unified login page
   if (!user) {
     if (isLoadingAuth) {
-      return (
-        <div className="flex h-screen h-dvh items-center justify-center bg-background">
-          <div className="text-center">
-            <div className="w-10 h-10 border-4 border-primary/30 border-t-primary rounded-full animate-spin mx-auto mb-4" />
-            <p className="text-sm text-muted-foreground">Loading portal...</p>
-          </div>
-        </div>
-      );
+      return <HealthcareLoader role={role} />;
     }
     return <Navigate to="/login" replace />;
   }
@@ -182,20 +163,6 @@ export default function PortalLayout({ role }) {
 
   const handleRefresh = async () => {
     await queryClient.invalidateQueries();
-  };
-
-  const handleDeleteAccount = async () => {
-    setDeleting(true);
-    try {
-      if (typeof ethioCareClient.auth.deleteAccount === 'function') {
-        await ethioCareClient.auth.deleteAccount();
-      }
-      window.location.href = '/login';
-    } catch {
-      toast.error('Unable to delete account. Please contact support.');
-      setDeleting(false);
-      setDeleteOpen(false);
-    }
   };
 
   return (
@@ -371,10 +338,10 @@ export default function PortalLayout({ role }) {
                 )}
                 <DropdownMenuItem
                   className="text-destructive focus:text-destructive focus:bg-destructive/5"
-                  onClick={() => setDeleteOpen(true)}
+                  onClick={() => ethioCareClient.auth.logout('/login')}
                 >
-                  <Trash2 className="w-4 h-4" />
-                  <span>Delete Account</span>
+                  <LogOut className="w-4 h-4" />
+                  <span>Logout</span>
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -441,28 +408,6 @@ export default function PortalLayout({ role }) {
 
       {/* Mobile vertical floating icon navigation */}
       <MobileFloatingNav role={role} />
-
-      {/* Delete Account Dialog */}
-      <AlertDialog open={deleteOpen} onOpenChange={setDeleteOpen}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Delete Account</AlertDialogTitle>
-            <AlertDialogDescription>
-              This will permanently delete your account and all associated data. This action cannot be undone.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel disabled={deleting}>Cancel</AlertDialogCancel>
-            <AlertDialogAction
-              onClick={handleDeleteAccount}
-              disabled={deleting}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-            >
-              {deleting ? 'Deleting...' : 'Delete Account'}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
     </div>
   );
 }

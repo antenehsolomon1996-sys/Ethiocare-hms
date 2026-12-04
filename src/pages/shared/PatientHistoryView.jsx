@@ -46,6 +46,14 @@ export default function PatientHistoryView({
 
   const isLoading = isLoadingHistory || isLoadingVisits;
 
+  // Format doctor display name without duplicating "Dr."
+  const formatDoctorName = (name) => {
+    if (!name || typeof name !== 'string') return 'Assigned Physician';
+    const trimmed = name.trim();
+    if (!trimmed) return 'Assigned Physician';
+    return /^dr\.?\s+/i.test(trimmed) ? trimmed : `Dr. ${trimmed}`;
+  };
+
   // Format date helper
   const formatDateSafe = (dateStr) => {
     if (!dateStr) return 'N/A';
@@ -132,6 +140,37 @@ export default function PatientHistoryView({
     return list;
   }, [history, visits]);
 
+  // Summarize all doctors who have previously treated this patient
+  const previousDoctors = useMemo(() => {
+    const map = new Map();
+    chronologicalHistory.forEach((item) => {
+      const rawName = typeof item.doctor === 'string' ? item.doctor.trim() : '';
+      if (!rawName) return;
+      const key = rawName.replace(/^dr\.?\s+/i, '').toLowerCase();
+      const existing = map.get(key);
+      const itemTime = item.rawDate ? new Date(item.rawDate).getTime() : 0;
+      if (!existing) {
+        map.set(key, {
+          name: formatDoctorName(rawName),
+          specialty: item.specialty || '',
+          count: 1,
+          lastDate: item.displayDate || item.rawDate || '',
+          lastTime: itemTime,
+        });
+      } else {
+        existing.count += 1;
+        if (!existing.specialty && item.specialty) {
+          existing.specialty = item.specialty;
+        }
+        if (itemTime > existing.lastTime) {
+          existing.lastTime = itemTime;
+          existing.lastDate = item.displayDate || item.rawDate || existing.lastDate;
+        }
+      }
+    });
+    return Array.from(map.values()).sort((a, b) => b.lastTime - a.lastTime);
+  }, [chronologicalHistory]);
+
   if (isLoading) {
     return <div className="py-8 text-center text-muted-foreground text-sm">Loading patient medical history...</div>;
   }
@@ -164,7 +203,7 @@ export default function PatientHistoryView({
                 </div>
                 <p className="text-xs text-muted-foreground flex items-center gap-1.5 mt-0.5">
                   <User className="w-3 h-3 text-amber-600" />
-                  <span>Attending: <strong>Dr. {h.doctor_name}</strong></span>
+                  <span>Attending: <strong>{formatDoctorName(h.doctor_name)}</strong></span>
                   {h.doctor_specialty && (
                     <span className="text-muted-foreground/80">({h.doctor_specialty})</span>
                   )}
@@ -310,7 +349,7 @@ export default function PatientHistoryView({
                 )}
               </div>
               <p className="text-xs text-muted-foreground mt-0.5">
-                Doctor: <strong>Dr. {v.assigned_doctor || 'Assigned Physician'}</strong>
+                Treated by: <strong>{formatDoctorName(v.assigned_doctor)}</strong>
               </p>
             </div>
           </div>
@@ -345,6 +384,48 @@ export default function PatientHistoryView({
 
   return (
     <div className="space-y-4">
+      {/* Shared Attending Physicians Summary */}
+      <div className="rounded-xl border border-primary/20 bg-primary/5 p-3.5 sm:p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
+          <div className="flex items-center gap-2">
+            <Stethoscope className="w-4 h-4 text-primary" />
+            <h3 className="text-xs sm:text-sm font-bold text-foreground">
+              Previously Treated By (Shared Across All Doctors)
+            </h3>
+          </div>
+          <Badge variant="outline" className="text-[11px] bg-background">
+            {previousDoctors.length} {previousDoctors.length === 1 ? 'Physician' : 'Physicians'}
+          </Badge>
+        </div>
+        {previousDoctors.length === 0 ? (
+          <p className="text-xs text-muted-foreground">
+            No prior treating physicians recorded for {patientName || 'this patient'} yet.
+          </p>
+        ) : (
+          <div className="flex flex-wrap gap-2">
+            {previousDoctors.map((doc) => (
+              <div
+                key={doc.name}
+                className="inline-flex items-center gap-2 rounded-lg border border-border bg-card px-2.5 py-1.5 text-xs shadow-2xs"
+              >
+                <span className="font-semibold text-foreground">{doc.name}</span>
+                {doc.specialty && (
+                  <span className="text-muted-foreground">({doc.specialty})</span>
+                )}
+                <Badge variant="secondary" className="text-[10px] px-1.5 py-0">
+                  {doc.count} {doc.count === 1 ? 'visit' : 'visits'}
+                </Badge>
+                {doc.lastDate && (
+                  <span className="text-[11px] text-muted-foreground">
+                    Last: {formatDateSafe(doc.lastDate)}
+                  </span>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
       <Tabs defaultValue="timeline">
         <TabsList className="w-full grid grid-cols-2 sm:grid-cols-5 h-auto p-1 gap-1">
           <TabsTrigger value="timeline" className="text-xs py-2">

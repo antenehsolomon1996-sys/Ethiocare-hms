@@ -6,6 +6,7 @@ import PageNotFound from './lib/PageNotFound';
 import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import { DoctorProvider } from '@/lib/DoctorContext';
 import UserNotRegisteredError from '@/components/UserNotRegisteredError';
+import HealthcareLoader from '@/components/common/HealthcareLoader';
 import ProtectedRoute from '@/components/ProtectedRoute';
 import { ThemeProvider } from 'next-themes';
 import { TabNavigationProvider } from '@/lib/TabNavigationContext';
@@ -50,6 +51,9 @@ const PatientSearch = lazy(() => import('@/pages/reception/PatientSearch'));
 const ReceptionBilling = lazy(() => import('@/pages/reception/ReceptionBilling'));
 const BedManagement = lazy(() => import('@/pages/reception/BedManagement'));
 
+// Shared pages
+const PatientHistoryPage = lazy(() => import('@/pages/shared/PatientHistoryPage'));
+
 // Doctor pages
 const DoctorDashboard = lazy(() => import('@/pages/doctor/DoctorDashboard'));
 const DoctorQueue = lazy(() => import('@/pages/doctor/DoctorQueue'));
@@ -92,28 +96,13 @@ const MedicationOrdersBilling = lazy(() => import('@/pages/billing/MedicationOrd
 const MedicationAdministration = lazy(() => import('@/pages/nurse/MedicationAdministration'));
 const NurseUnifiedTasks = lazy(() => import('@/pages/nurse/NurseUnifiedTasks'));
 
-const PageLoader = () => (
-  <div className="flex-1 flex flex-col items-center justify-center min-h-[50vh] p-8 animate-in fade-in-50 duration-200">
-    <div className="relative flex items-center justify-center">
-      <div className="w-10 h-10 border-3 border-primary/20 border-t-primary rounded-full animate-spin" />
-      <div className="absolute w-4 h-4 rounded-full bg-primary/10" />
-    </div>
-    <p className="text-xs font-medium text-muted-foreground mt-3 tracking-wide">Loading portal view...</p>
-  </div>
-);
+const PageLoader = () => <HealthcareLoader fullScreen={false} />;
 
 const AuthenticatedApp = () => {
   const { isLoadingAuth, isLoadingPublicSettings, authError, navigateToLogin } = useAuth();
 
   if (isLoadingPublicSettings || isLoadingAuth) {
-    return (
-      <div className="fixed inset-0 flex items-center justify-center bg-background">
-        <div className="text-center">
-          <div className="w-10 h-10 border-4 border-primary/30 border-t-primary rounded-full animate-spin mx-auto mb-4" />
-          <p className="text-sm text-muted-foreground">Loading HMS...</p>
-        </div>
-      </div>
-    );
+    return <HealthcareLoader />;
   }
 
   if (authError) {
@@ -147,6 +136,7 @@ const AuthenticatedApp = () => {
             <Route path="/admin/staff" element={<StaffManagement />} />
             <Route path="/admin/doctors" element={<DoctorManagement />} />
             <Route path="/admin/patients" element={<PatientsList />} />
+            <Route path="/admin/patient-history" element={<PatientHistoryPage />} />
             <Route path="/admin/services" element={<ServicesManagement />} />
             <Route path="/admin/medicines" element={<MedicinesManagement />} />
             <Route path="/admin/lab-tests" element={<LabTestsManagement />} />
@@ -166,6 +156,7 @@ const AuthenticatedApp = () => {
             <Route path="/owner/staff" element={<StaffManagement />} />
             <Route path="/owner/doctors" element={<DoctorManagement />} />
             <Route path="/owner/patients" element={<PatientsList />} />
+            <Route path="/owner/patient-history" element={<PatientHistoryPage />} />
             <Route path="/owner/services" element={<ServicesManagement />} />
             <Route path="/owner/medicines" element={<MedicinesManagement />} />
             <Route path="/owner/lab-tests" element={<LabTestsManagement />} />
@@ -184,6 +175,7 @@ const AuthenticatedApp = () => {
             <Route path="/reception" element={<ReceptionDashboard />} />
             <Route path="/reception/register" element={<RegisterPatient />} />
             <Route path="/reception/search" element={<PatientSearch />} />
+            <Route path="/reception/patient-history" element={<PatientHistoryPage />} />
             <Route path="/reception/queue" element={<QueueView />} />
             <Route path="/reception/beds" element={<BedManagement />} />
             <Route path="/reception/billing" element={<ReceptionBilling />} />
@@ -199,6 +191,7 @@ const AuthenticatedApp = () => {
             <Route path="/doctor/my-patients" element={<MyPatients />} />
             <Route path="/doctor/patients" element={<MyPatients />} />
             <Route path="/doctor/history" element={<DoctorPatientHistory />} />
+            <Route path="/doctor/patient-history" element={<PatientHistoryPage />} />
             <Route path="/doctor/patient-records" element={<PatientRecords />} />
             <Route path="/doctor/prescriptions" element={<DoctorPrescriptions />} />
             <Route path="/doctor/medication-orders" element={<DoctorMedicationOrders />} />
@@ -215,6 +208,7 @@ const AuthenticatedApp = () => {
             <Route path="/nurse/medication-orders" element={<MedicationAdministration />} />
             <Route path="/nurse/unified-tasks" element={<NurseUnifiedTasks />} />
             <Route path="/nurse/vitals" element={<RecordVitals />} />
+            <Route path="/nurse/patient-history" element={<PatientHistoryPage />} />
           </Route>
 
           {/* Lab Portal (accessible via /lab and /laboratory) */}
@@ -222,10 +216,12 @@ const AuthenticatedApp = () => {
             <Route path="/lab" element={<LabDashboard />} />
             <Route path="/lab/orders" element={<LabOrders />} />
             <Route path="/lab/results" element={<LabResults />} />
+            <Route path="/lab/patient-history" element={<PatientHistoryPage />} />
 
             <Route path="/laboratory" element={<LabDashboard />} />
             <Route path="/laboratory/orders" element={<LabOrders />} />
             <Route path="/laboratory/results" element={<LabResults />} />
+            <Route path="/laboratory/patient-history" element={<PatientHistoryPage />} />
           </Route>
 
           {/* Pharmacy Portal */}
@@ -248,6 +244,7 @@ const AuthenticatedApp = () => {
             <Route path="/billing/payments" element={<PaymentsList />} />
             <Route path="/billing/medication-orders" element={<MedicationOrdersBilling />} />
             <Route path="/billing/receipts" element={<ReceiptsList />} />
+            <Route path="/billing/patient-history" element={<PatientHistoryPage />} />
           </Route>
 
           <Route path="*" element={<PageNotFound />} />
